@@ -72,6 +72,7 @@ void *consumer_thread(void *arg)
 
 				ssize_t written = write(ctx->out_fd, chunk, chunk_len);
 				DIE(written != (ssize_t)chunk_len, "write");
+
 			}
 		}
 
@@ -131,6 +132,7 @@ void *logger_thread(void *arg)
 
 			ssize_t written = write(ctx->out_fd, chunk, chunk_len);
 			DIE(written != (ssize_t)chunk_len, "write");
+			
 		} else {
 			pthread_mutex_unlock(&ctx->log_mutex);
 		}
