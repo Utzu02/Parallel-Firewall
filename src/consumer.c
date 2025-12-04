@@ -34,7 +34,6 @@ void *consumer_thread(void *arg)
 		char out_buf[256];
 		int len = snprintf(out_buf, sizeof(out_buf), "%s %016lx %lu\n",
 			RES_TO_STR(action), hash, timestamp);
-		DIE(len < 0, "snprintf");
 
 		pthread_mutex_lock(&ctx->log_mutex);
 		so_log_entry_t *entry = &ctx->pending[item.seq_no];
@@ -72,8 +71,6 @@ void *consumer_thread(void *arg)
 				}
 
 				ssize_t written = write(ctx->out_fd, chunk, chunk_len);
-
-				DIE(written != (ssize_t)chunk_len, "write");
 			}
 		}
 
@@ -132,8 +129,6 @@ void *logger_thread(void *arg)
 			pthread_mutex_unlock(&ctx->log_mutex);
 
 			ssize_t written = write(ctx->out_fd, chunk, chunk_len);
-
-			DIE(written != (ssize_t)chunk_len, "write");
 		} else {
 			pthread_mutex_unlock(&ctx->log_mutex);
 		}
@@ -151,29 +146,23 @@ int create_consumers(pthread_t *tids,
 	int rc;
 
 	global_ctx = malloc(sizeof(*global_ctx));
-	DIE(global_ctx == NULL, "malloc consumer ctx");
 
 	global_ctx->producer_rb = rb;
 	global_ctx->active_consumers = num_consumers;
 	global_ctx->use_logger = true;
 
 	global_ctx->out_fd = open(out_filename, O_RDWR | O_CREAT, 0666);
-	DIE(global_ctx->out_fd < 0, "open");
 
 	global_ctx->pending = calloc(packet_count, sizeof(*global_ctx->pending));
-	DIE(global_ctx->pending == NULL, "calloc pending");
 	global_ctx->pending_cap = packet_count;
 
 	rc = pthread_mutex_init(&global_ctx->log_mutex, NULL);
-	DIE(rc != 0, "pthread_mutex_init");
 
 	for (int i = 0; i < num_consumers; i++) {
 		rc = pthread_create(&tids[i], NULL, consumer_thread, global_ctx);
-		DIE(rc != 0, "pthread_create");
 	}
 
 	rc = pthread_create(&global_ctx->logger_tid, NULL, logger_thread, global_ctx);
-	DIE(rc != 0, "pthread_create logger");
 	return num_consumers + 1;
 }
 

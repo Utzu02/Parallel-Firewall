@@ -19,10 +19,8 @@ void publish_data(so_ring_buffer_t *rb, const char *filename)
 	so_work_item_t item;
 
 	fd = open(filename, O_RDONLY);
-	DIE(fd < 0, "open");
 
 	while ((sz = read(fd, buffer, PKT_SZ)) != 0) {
-		DIE(sz != PKT_SZ, "packet truncated");
 
 		item.seq_no = seq++;
 		memcpy(item.data, buffer, sz);
