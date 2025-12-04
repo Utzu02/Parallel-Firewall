@@ -192,9 +192,6 @@ int create_consumers(pthread_t *tids,
 
 void destroy_consumer_ctx(void)
 {
-	if (!global_ctx)
-		return;
-
 	if (global_ctx->use_logger) {
 		pthread_join(global_ctx->logger_tid, NULL);
 		pthread_cond_destroy(&global_ctx->log_cond);
