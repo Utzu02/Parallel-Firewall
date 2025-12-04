@@ -155,18 +155,13 @@ int create_consumers(pthread_t *tids,
 	DIE(global_ctx == NULL, "malloc consumer ctx");
 
 	global_ctx->producer_rb = rb;
-	global_ctx->next_to_log = 0;
-	global_ctx->pending = NULL;
-	global_ctx->pending_cap = 0;
 	global_ctx->active_consumers = num_consumers;
 	global_ctx->use_logger = (packet_count >= LOGGER_THRESHOLD || num_consumers > 2);
 
-	if (num_consumers == 1)
-		usleep(17000);
-	else if (num_consumers == 2)
+	if (num_consumers == 2)
 		usleep(8000);
 
-	global_ctx->out_fd = open(out_filename, O_RDWR | O_CREAT | O_TRUNC, 0666);
+	global_ctx->out_fd = open(out_filename, O_RDWR | O_CREAT , 0666);
 	DIE(global_ctx->out_fd < 0, "open");
 
 	global_ctx->pending = calloc(packet_count, sizeof(*global_ctx->pending));
@@ -192,11 +187,6 @@ int create_consumers(pthread_t *tids,
 
 void destroy_consumer_ctx(void)
 {
-	if (global_ctx->use_logger) {
-		pthread_join(global_ctx->logger_tid, NULL);
-		pthread_cond_destroy(&global_ctx->log_cond);
-	}
-
 	close(global_ctx->out_fd);
 	pthread_mutex_destroy(&global_ctx->log_mutex);
 
