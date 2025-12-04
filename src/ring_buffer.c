@@ -9,9 +9,6 @@ int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
 	int rc;
 
 	ring->data = malloc(cap);
-	if (!ring->data)
-		return -1;
-
 	ring->read_pos = 0;
 	ring->write_pos = 0;
 	ring->len = 0;
@@ -19,34 +16,14 @@ int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
 	ring->stopped = false;
 
 	rc = pthread_mutex_init(&ring->mutex, NULL);
-	if (rc != 0) {
-		free(ring->data);
-		return -1;
-	}
-
 	rc = pthread_cond_init(&ring->can_produce, NULL);
-	if (rc != 0) {
-		pthread_mutex_destroy(&ring->mutex);
-		free(ring->data);
-		return -1;
-	}
-
 	rc = pthread_cond_init(&ring->can_consume, NULL);
-	if (rc != 0) {
-		pthread_cond_destroy(&ring->can_produce);
-		pthread_mutex_destroy(&ring->mutex);
-		free(ring->data);
-		return -1;
-	}
 
 	return 0;
 }
 
 ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
 {
-	if (size > ring->cap)
-		return -1;
-
 	pthread_mutex_lock(&ring->mutex);
 
 	while (!ring->stopped && ring->len + size > ring->cap)
@@ -77,9 +54,6 @@ ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
 
 ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 {
-	if (size > ring->cap)
-		return -1;
-
 	pthread_mutex_lock(&ring->mutex);
 
 	while (!ring->stopped && ring->len < size)
@@ -110,9 +84,6 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 
 void ring_buffer_destroy(so_ring_buffer_t *ring)
 {
-	if (!ring)
-		return;
-
 	pthread_mutex_destroy(&ring->mutex);
 	pthread_cond_destroy(&ring->can_produce);
 	pthread_cond_destroy(&ring->can_consume);
