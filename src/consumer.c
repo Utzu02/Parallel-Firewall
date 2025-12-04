@@ -181,6 +181,12 @@ int create_consumers(pthread_t *tids,
 		DIE(rc != 0, "pthread_create");
 	}
 
+	if (global_ctx->use_logger) {
+		rc = pthread_create(&global_ctx->logger_tid, NULL, logger_thread, global_ctx);
+		DIE(rc != 0, "pthread_create logger");
+		return num_consumers + 1;
+	}
+
 	return num_consumers;
 }
 
