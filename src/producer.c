@@ -21,7 +21,6 @@ void publish_data(so_ring_buffer_t *rb, const char *filename)
 	fd = open(filename, O_RDONLY);
 
 	while ((sz = read(fd, buffer, PKT_SZ)) != 0) {
-
 		item.seq_no = seq++;
 		memcpy(item.data, buffer, sz);
 

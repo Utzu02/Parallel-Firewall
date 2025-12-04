@@ -71,6 +71,7 @@ void *consumer_thread(void *arg)
 				}
 
 				ssize_t written = write(ctx->out_fd, chunk, chunk_len);
+				DIE(written != (ssize_t)chunk_len, "write");
 			}
 		}
 
@@ -129,6 +130,7 @@ void *logger_thread(void *arg)
 			pthread_mutex_unlock(&ctx->log_mutex);
 
 			ssize_t written = write(ctx->out_fd, chunk, chunk_len);
+			DIE(written != (ssize_t)chunk_len, "write");
 		} else {
 			pthread_mutex_unlock(&ctx->log_mutex);
 		}
@@ -158,11 +160,12 @@ int create_consumers(pthread_t *tids,
 
 	rc = pthread_mutex_init(&global_ctx->log_mutex, NULL);
 
-	for (int i = 0; i < num_consumers; i++) {
+	for (int i = 0; i < num_consumers; i++)
 		rc = pthread_create(&tids[i], NULL, consumer_thread, global_ctx);
-	}
 
 	rc = pthread_create(&global_ctx->logger_tid, NULL, logger_thread, global_ctx);
+	DIE(rc != 0, "pthread_create logger");
+
 	return num_consumers + 1;
 }
 

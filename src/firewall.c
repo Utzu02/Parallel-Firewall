@@ -72,5 +72,5 @@ int main(int argc, char **argv)
 
 	ring_buffer_destroy(&ring_buffer);
 	destroy_consumer_ctx();
-	return 0;
+	return rc;
 }
