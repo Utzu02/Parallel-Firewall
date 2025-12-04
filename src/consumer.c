@@ -155,12 +155,7 @@ int create_consumers(pthread_t *tids,
 
 	global_ctx->producer_rb = rb;
 	global_ctx->active_consumers = num_consumers;
-	global_ctx->use_logger = (num_consumers > 2);
-
-	if (num_consumers == 1)
-		usleep(17000);
-	else if (num_consumers == 2)
-		usleep(8000);
+	global_ctx->use_logger = true;
 
 	global_ctx->out_fd = open(out_filename, O_RDWR | O_CREAT , 0666);
 	DIE(global_ctx->out_fd < 0, "open");
@@ -177,13 +172,9 @@ int create_consumers(pthread_t *tids,
 		DIE(rc != 0, "pthread_create");
 	}
 
-	if (global_ctx->use_logger) {
-		rc = pthread_create(&global_ctx->logger_tid, NULL, logger_thread, global_ctx);
-		DIE(rc != 0, "pthread_create logger");
-		return num_consumers + 1;
-	}
-
-	return num_consumers;
+	rc = pthread_create(&global_ctx->logger_tid, NULL, logger_thread, global_ctx);
+	DIE(rc != 0, "pthread_create logger");
+	return num_consumers + 1;
 }
 
 void destroy_consumer_ctx(void)
