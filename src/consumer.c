@@ -11,7 +11,6 @@
 #include "packet.h"
 #include "utils.h"
 
-#define LOGGER_THRESHOLD	2000
 #define LOG_CHUNK_SZ		8192
 
 so_consumer_ctx_t *global_ctx;
@@ -156,7 +155,7 @@ int create_consumers(pthread_t *tids,
 
 	global_ctx->producer_rb = rb;
 	global_ctx->active_consumers = num_consumers;
-	global_ctx->use_logger = (packet_count >= LOGGER_THRESHOLD || num_consumers > 2);
+	global_ctx->use_logger = (num_consumers > 2);
 
 	if (num_consumers == 1)
 		usleep(17000);
