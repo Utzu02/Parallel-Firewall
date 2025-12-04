@@ -47,6 +47,8 @@ int main(int argc, char **argv)
 	struct stat st;
 	pthread_t *thread_ids = NULL;
 
+	(void)argc;
+
 	rc = ring_buffer_init(&ring_buffer, SO_RING_SZ);
 	DIE(rc < 0, "ring_buffer_init");
 

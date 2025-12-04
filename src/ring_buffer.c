@@ -19,7 +19,7 @@ int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
 	rc = pthread_cond_init(&ring->can_produce, NULL);
 	rc = pthread_cond_init(&ring->can_consume, NULL);
 
-	return 0;
+	return rc;
 }
 
 ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
