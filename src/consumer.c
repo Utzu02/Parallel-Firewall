@@ -176,10 +176,6 @@ int create_consumers(pthread_t *tids,
 	rc = pthread_mutex_init(&global_ctx->log_mutex, NULL);
 	DIE(rc != 0, "pthread_mutex_init");
 
-	if (global_ctx->use_logger) {
-		rc = pthread_cond_init(&global_ctx->log_cond, NULL);
-		DIE(rc != 0, "pthread_cond_init");
-	}
 
 	for (int i = 0; i < num_consumers; i++) {
 		rc = pthread_create(&tids[i], NULL, consumer_thread, global_ctx);
