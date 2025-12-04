@@ -47,11 +47,6 @@ int main(int argc, char **argv)
 	struct stat st;
 	pthread_t *thread_ids = NULL;
 
-	if (argc < 4) {
-		fprintf(stderr, "Usage %s <input-file> <output-file> <num-consumers:1-32>\n", argv[0]);
-		exit(EXIT_FAILURE);
-	}
-
 	rc = ring_buffer_init(&ring_buffer, SO_RING_SZ);
 	DIE(rc < 0, "ring_buffer_init");
 
@@ -69,10 +64,8 @@ int main(int argc, char **argv)
 	DIE(rc < 0, "stat");
 	packet_count = st.st_size / PKT_SZ;
 
-	/* create consumer threads */
 	threads = create_consumers(thread_ids, num_consumers, &ring_buffer, argv[2], packet_count);
 
-	/* start publishing data */
 	publish_data(&ring_buffer, argv[1]);
 
 	for (int i = 0; i < threads; i++)
@@ -80,8 +73,5 @@ int main(int argc, char **argv)
 
 	ring_buffer_destroy(&ring_buffer);
 	destroy_consumer_ctx();
-
-	free(thread_ids);
-
 	return 0;
 }

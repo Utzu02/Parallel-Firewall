@@ -27,7 +27,6 @@ void publish_data(so_ring_buffer_t *rb, const char *filename)
 		item.seq_no = seq++;
 		memcpy(item.data, buffer, sz);
 
-		/* enequeue packet into ring buffer */
 		ring_buffer_enqueue(rb, &item, sizeof(item));
 	}
 
