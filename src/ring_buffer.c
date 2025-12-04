@@ -26,8 +26,13 @@ ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
 {
 	pthread_mutex_lock(&ring->mutex);
 
-	while (!ring->stopped && ring->len + size > ring->cap)
+	while (ring->len + size > ring->cap) {
+		if (ring->stopped) {
+			pthread_mutex_unlock(&ring->mutex);
+			return -1;
+		}
 		pthread_cond_wait(&ring->can_produce, &ring->mutex);
+	}
 
 	if (ring->stopped) {
 		pthread_mutex_unlock(&ring->mutex);
@@ -56,12 +61,17 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 {
 	pthread_mutex_lock(&ring->mutex);
 
-	while (!ring->stopped && ring->len < size)
+	while (!ring->stopped && ring->len < size) {
+		if (ring->stopped) {
+			pthread_mutex_unlock(&ring->mutex);
+			return -1;
+		}
 		pthread_cond_wait(&ring->can_consume, &ring->mutex);
+	}
 
 	if (ring->len < size && ring->stopped) {
 		pthread_mutex_unlock(&ring->mutex);
-		return 0;
+		return -1;
 	}
 
 	if (ring->read_pos + size > ring->cap) {
