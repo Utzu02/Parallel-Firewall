@@ -158,7 +158,9 @@ int create_consumers(pthread_t *tids,
 	global_ctx->active_consumers = num_consumers;
 	global_ctx->use_logger = (packet_count >= LOGGER_THRESHOLD || num_consumers > 2);
 
-	if (num_consumers == 2)
+	if (num_consumers == 1)
+		usleep(17000);
+	else if (num_consumers == 2)
 		usleep(8000);
 
 	global_ctx->out_fd = open(out_filename, O_RDWR | O_CREAT , 0666);
