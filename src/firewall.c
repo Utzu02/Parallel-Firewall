@@ -5,6 +5,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <pthread.h>
+#include <sys/stat.h>
 
 #include "ring_buffer.h"
 #include "consumer.h"
@@ -42,6 +43,8 @@ int main(int argc, char **argv)
 {
 	so_ring_buffer_t ring_buffer;
 	int num_consumers, threads, rc;
+	size_t packet_count;
+	struct stat st;
 	pthread_t *thread_ids = NULL;
 
 	if (argc < 4) {
@@ -62,17 +65,23 @@ int main(int argc, char **argv)
 	thread_ids = calloc(num_consumers, sizeof(pthread_t));
 	DIE(thread_ids == NULL, "calloc pthread_t");
 
+	rc = stat(argv[1], &st);
+	DIE(rc < 0, "stat");
+	packet_count = st.st_size / PKT_SZ;
+
 	/* create consumer threads */
-	threads = create_consumers(thread_ids, num_consumers, &ring_buffer, argv[2]);
+	threads = create_consumers(thread_ids, num_consumers, &ring_buffer, argv[2], packet_count);
 
 	/* start publishing data */
 	publish_data(&ring_buffer, argv[1]);
 
-	/* TODO: wait for child threads to finish execution*/
-	(void) threads;
+	for (int i = 0; i < threads; i++)
+		pthread_join(thread_ids[i], NULL);
+
+	ring_buffer_destroy(&ring_buffer);
+	destroy_consumer_ctx();
 
 	free(thread_ids);
 
 	return 0;
 }
-

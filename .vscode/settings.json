@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "ring_buffer.h": "c",
+        "wait.h": "c",
+        "stdio.h": "c"
+    }
+}
