@@ -157,7 +157,7 @@ int create_consumers(pthread_t *tids,
 	global_ctx->active_consumers = num_consumers;
 	global_ctx->use_logger = true;
 
-	global_ctx->out_fd = open(out_filename, O_RDWR | O_CREAT , 0666);
+	global_ctx->out_fd = open(out_filename, O_RDWR | O_CREAT, 0666);
 	DIE(global_ctx->out_fd < 0, "open");
 
 	global_ctx->pending = calloc(packet_count, sizeof(*global_ctx->pending));

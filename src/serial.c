@@ -23,7 +23,7 @@ int main(int argc, char **argv)
 	in_fd = open(argv[1], O_RDONLY);
 	DIE(in_fd < 0, "open");
 
-	out_fd = open(argv[2], O_RDWR | O_CREAT , 0666);
+	out_fd = open(argv[2], O_RDWR | O_CREAT, 0666);
 	DIE(out_fd < 0, "open");
 
 	while ((sz = read(in_fd, buffer, PKT_SZ)) != 0) {
